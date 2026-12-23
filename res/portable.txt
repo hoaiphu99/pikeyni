@@ -1,0 +1,16 @@
+﻿Pikeyni - bộ gõ tiếng Việt cho Windows (bản portable)
+
+CÁCH DÙNG
+1. Thoát UniKey, EVKey hoặc OpenKey nếu đang chạy.
+2. Giải nén cả thư mục rồi chạy Pikeyni.exe. Không cần cài đặt.
+3. Biểu tượng V (tiếng Việt) hoặc E (tiếng Anh) nằm ở khay hệ thống.
+   Nếu không thấy, bấm mũi tên ^ cạnh đồng hồ rồi kéo biểu tượng ra thanh tác vụ.
+   Bấm trái: chuyển Việt/Anh. Bấm đúp: cài đặt. Bấm phải: menu.
+
+Phím chuyển Việt/Anh: Ctrl + Shift. Mở cài đặt: Ctrl + Shift + F5.
+
+Giữ tệp portable.txt này cạnh Pikeyni.exe để cấu hình được lưu trong chính thư mục.
+Nếu Windows SmartScreen cảnh báo (tệp chưa được ký số), chọn "More info" rồi "Run anyway".
+
+Giấy phép GNU GPL (xem LICENSE.txt), không kèm bảo hành.
+Mã nguồn: https://github.com/hoaiphu99/pikeyni

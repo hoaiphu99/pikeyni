@@ -89,7 +89,24 @@ static LRESULT CALLBACK MainProc(HWND wnd, UINT msg, WPARAM wp, LPARAM lp) {
     return DefWindowProcW(wnd, msg, wp, lp);
 }
 
+// A "portable.txt" next to the exe keeps all data in that folder, unless the
+// folder cannot be written to.
+static std::wstring PortableDir() {
+    wchar_t path[1024];
+    DWORD n = GetModuleFileNameW(nullptr, path, 1024);
+    std::wstring dir(path, n);
+    dir.erase(dir.find_last_of(L'\\'));
+    if (GetFileAttributesW((dir + L"\\portable.txt").c_str()) == INVALID_FILE_ATTRIBUTES) return {};
+    HANDLE probe = CreateFileW((dir + L"\\write.tmp").c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
+                               FILE_FLAG_DELETE_ON_CLOSE, nullptr);
+    if (probe == INVALID_HANDLE_VALUE) return {};
+    CloseHandle(probe);
+    return dir;
+}
+
 static std::wstring DefaultDir() {
+    std::wstring portable = PortableDir();
+    if (!portable.empty()) return portable;
     wchar_t* base = nullptr;
     std::wstring dir = L".";
     if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_RoamingAppData, 0, nullptr, &base)))
@@ -140,9 +157,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
         mutex = CreateMutexW(nullptr, TRUE, L"Local\\Pikeyni.SingleInstance");  // UAC refused
     }
 
-    // The logon task for "start with Windows as administrator" can only be
-    // created from an elevated instance.
-    if (IsElevated() && g_app.settings.runAsAdmin && g_app.settings.runAtStartup)
+    // Refreshes the autostart entry, so that it follows a moved folder. The
+    // logon task for an elevated start can only be written when elevated.
+    if (g_app.settings.runAtStartup && (IsElevated() || !g_app.settings.runAsAdmin))
         ApplyAutostart(g_app.settings);
 
     g_app.macros = LoadMacros(g_app.MacroFile());

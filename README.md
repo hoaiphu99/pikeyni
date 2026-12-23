@@ -46,7 +46,17 @@ Cần [w64devkit](https://github.com/skeeto/w64devkit) (GCC, MinGW-w64), đã th
 
 `tests/e2e.cpp` gõ thử trên cửa sổ thật (xem đầu tệp để biết cách chạy).
 
-Cấu hình lưu trong `%APPDATA%\Pikeyni`.
+Cấu hình lưu trong `%APPDATA%\Pikeyni`. Nếu cạnh `Pikeyni.exe` có tệp `portable.txt` (bản
+portable), cấu hình và bảng gõ tắt nằm ngay trong thư mục đó.
+
+## Bản portable
+
+```powershell
+.\package.ps1 -Toolchain C:\path\to\w64devkit    # dist\Pikeyni-<phiên bản>-portable-x64.zip
+```
+
+Giải nén ra một thư mục bất kỳ rồi chạy `Pikeyni.exe`. Biểu tượng V/E xuất hiện ở khay hệ thống;
+nếu Windows giấu nó trong phần mở rộng (mũi tên `^`), hãy kéo ra thanh tác vụ để ghim.
 
 ## Cấu trúc
 
