@@ -67,6 +67,21 @@ nếu Windows giấu nó trong phần mở rộng (mũi tên `^`), hãy kéo ra 
 | `src/win/` | Bắt phím, theo dõi ứng dụng, khay hệ thống, khởi động |
 | `src/ui/` | Cửa sổ cài đặt (Direct2D/DirectWrite) |
 
+## Gỡ cài đặt
+
+Tắt "Khởi động cùng Windows" trong trang **Hệ thống**, thoát Pikeyni từ khay, rồi xóa thư mục
+chương trình (và `%APPDATA%\Pikeyni` nếu không dùng bản portable).
+
+## Code signing policy
+
+Các bản phát hành hiện **chưa được ký số**. Dự án đang chuẩn bị đăng ký SignPath Foundation
+(xem [docs/SIGNING.md](docs/SIGNING.md)).
+
+- Tác giả, người duyệt mã và người phê duyệt bản phát hành:
+  [hoaiphu99](https://github.com/hoaiphu99)
+- Quyền riêng tư: This program will not transfer any information to other networked systems
+  unless specifically requested by the user or the person installing or operating it.
+
 ## Giấy phép
 
 GNU GPL, phiên bản 2 hoặc mới hơn (xem `LICENSE`). Engine: Copyright (C) 1998-2005

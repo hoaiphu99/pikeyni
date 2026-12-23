@@ -1,0 +1,80 @@
+# Builds, tests and packages Pikeyni. A tag "v*" also creates a draft release.
+# Signing runs only once the repository variable SIGNPATH_ORGANIZATION_ID is set
+# (see docs/SIGNING.md).
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write   # draft release on tags
+      actions: read     # SignPath reads the build artifact
+    env:
+      W64DEVKIT_URL: https://github.com/skeeto/w64devkit/releases/download/v2.12.1/w64devkit-x64-2.12.1.7z.exe
+      W64DEVKIT_SHA256: 4b83a2d99084cd47a63d7845cfcf6cb21423a2b941ef59f7b17d152d82e3333a
+      SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install compiler
+        shell: pwsh
+        run: |
+          $file = "$env:RUNNER_TEMP\w64devkit.7z.exe"
+          Invoke-WebRequest $env:W64DEVKIT_URL -OutFile $file
+          if ((Get-FileHash $file -Algorithm SHA256).Hash -ne $env:W64DEVKIT_SHA256) { throw 'checksum mismatch' }
+          Start-Process $file -ArgumentList '-y', "-o$env:RUNNER_TEMP" -Wait
+          "PIKEYNI_TOOLCHAIN=$env:RUNNER_TEMP\w64devkit" >> $env:GITHUB_ENV
+
+      - name: Test
+        shell: pwsh
+        run: .\build.ps1 -Test
+
+      - name: Package
+        shell: pwsh
+        run: .\package.ps1
+
+      - id: unsigned
+        uses: actions/upload-artifact@v7
+        with:
+          name: pikeyni-unsigned
+          path: dist/Pikeyni
+          if-no-files-found: error
+
+      - name: Sign with SignPath
+        if: env.SIGNPATH_ORGANIZATION_ID != '' && startsWith(github.ref, 'refs/tags/v')
+        uses: signpath/github-action-submit-signing-request@v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: pikeyni
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          # every release is approved by hand, leave time for that
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: dist/signed
+
+      - name: Draft release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Item build\Pikeyni.exe).VersionInfo.FileVersion
+          $zip = "dist\Pikeyni-$version-portable-x64.zip"
+          if (Test-Path dist\signed\Pikeyni.exe) {
+            if ((Get-AuthenticodeSignature dist\signed\Pikeyni.exe).Status -ne 'Valid') { throw 'invalid signature' }
+            Copy-Item dist\signed\Pikeyni.exe dist\Pikeyni\Pikeyni.exe -Force
+            Compress-Archive -Path dist\Pikeyni -DestinationPath $zip -Force
+          }
+          gh release create $env:GITHUB_REF_NAME $zip --draft --title "Pikeyni $version" --notes "Portable, Windows x64."
