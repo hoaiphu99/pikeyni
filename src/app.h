@@ -67,6 +67,12 @@ void ShowTrayMenu(HWND wnd);
 HICON LetterIcon(wchar_t letter, bool filled, int size);
 std::wstring ClipboardText(HWND owner);
 bool SetClipboardText(HWND owner, const std::wstring& text);
+struct ClipboardContent {
+    std::wstring text;
+    std::string rtf, html;  // "Rich Text Format" and "HTML Format"
+};
+ClipboardContent ReadClipboard(HWND owner);
+bool WriteClipboard(HWND owner, const ClipboardContent& c);
 
 // ui
 void ShowSettingsWindow();

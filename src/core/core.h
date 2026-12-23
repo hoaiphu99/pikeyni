@@ -124,6 +124,18 @@ bool ConvertBytes(int from, int to, const std::string& in, std::string& out,
 // Windows-1252 characters).
 bool ConvertText(int from, int to, const std::wstring& in, std::wstring& out,
                  const ConvertOptions& opt);
+// Like ConvertText, but leaves characters the source charset cannot hold.
+bool ConvertRun(int from, int to, const std::wstring& in, std::wstring& out,
+                const ConvertOptions& opt);
+// Conversion that keeps formatting; legacy fonts are swapped as well (rich.cpp).
+bool ConvertRtf(int from, int to, const std::string& in, std::string& out,
+                const ConvertOptions& opt);
+bool ConvertHtml(int from, int to, const std::string& in, std::string& out,
+                 const ConvertOptions& opt);
+// The "HTML Format" clipboard format: header plus UTF-8 HTML.
+bool ConvertClipboardHtml(int from, int to, const std::string& in, std::string& out,
+                          const ConvertOptions& opt);
+// .rtf, .htm and .html files keep their formatting, others are plain text.
 bool ConvertFile(int from, int to, const std::wstring& inPath,
                  const std::wstring& outPath, const ConvertOptions& opt);
 

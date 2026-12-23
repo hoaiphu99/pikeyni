@@ -3,6 +3,7 @@
 #include <windows.h>
 
 #include <cstdio>
+#include <cstring>
 
 #include "../src/core/core.h"
 
@@ -128,6 +129,55 @@ int main() {
     opt.upper = true;
     ConvertText(kCharsetUnicode, kCharsetUnicode, L"việt nam", out, opt);
     Check("upper", out, L"VIỆT NAM");
+
+    // --- formatted text ----------------------------------------------------
+    opt = {};
+    auto has = [](const std::string& s, const char* part) { return std::wstring(s.find(part) != std::string::npos ? L"1" : L"0"); };
+    std::string rich;
+    // TCVN3: \'b8 = á, \'d6 = ệ
+    std::string rtf = "{\\rtf1\\ansi\\ansicpg1252\\deff0{\\fonttbl{\\f0\\froman\\fcharset0 .VnTime;}"
+                      "{\\f1\\fswiss\\fcharset0 Arial;}}\r\n"
+                      "\\pard\\f0 \\b Vi\\'d6t\\b0  l\\'b8\\f1  caf\\'e9\\par}";
+    Check("rtf converts", std::to_wstring(ConvertRtf(20, kCharsetUnicode, rtf, rich, opt)), L"1");
+    Check("rtf text", has(rich, "Vi\\u7879?t\\b0  l\\u225?"), L"1");
+    Check("rtf keeps other fonts' text", has(rich, "\\f1  caf\\'e9\\par"), L"1");
+    Check("rtf renames legacy font", has(rich, "\\fcharset0 Times New Roman;"), L"1");
+    std::string again;
+    ConvertRtf(kCharsetUnicode, 20, "{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0\\fcharset0 Arial;}}\\f0\\i Vi\\u7879?t\\i0}", again, opt);
+    Check("rtf to tcvn3", has(again, ".VnArial;") + has(again, "\\i Vi\\'d6t\\i0"), L"11");
+    ConvertRtf(20, kCharsetUnicode, "{\\rtf1\\deff0{\\fonttbl{\\f0 .VnTimeH;}}\\f0 vi\\'d6t}", again, opt);
+    Check("rtf capital font", has(again, "VI\\u7878?T"), L"1");
+
+    std::string html = "<html><head><style>p.MsoNormal{font-family:\".VnTime\";}</style></head><body>"
+                       "<p class=MsoNormal><b>Vi\xC3\x96t</b> &amp; l&cedil;</p>"
+                       "<p style='font-family:Arial'>caf\xC3\xA9</p></body></html>";
+    ConvertHtml(20, kCharsetUnicode, html, rich, opt);
+    Check("html text", has(rich, "<b>Vi\xE1\xBB\x87t</b> &amp; l\xC3\xA1</p>"), L"1");
+    Check("html keeps other fonts' text", has(rich, "caf\xC3\xA9</p>"), L"1");
+    Check("html renames legacy font", has(rich, "font-family:\"Times New Roman\""), L"1");
+    ConvertHtml(20, kCharsetUnicode, "<span style=\"font-family:&quot;.VnArial&quot;\">l\xC2\xB8</span>", rich, opt);
+    Check("html quoted entity font", has(rich, "&quot;Arial&quot;\">l\xC3\xA1<"), L"1");
+    ConvertHtml(kCharsetUnicode, 20, "<div>l\xC3\xA1</div>", rich, opt);
+    Check("html adds legacy font", has(rich, "font-family:'.VnTime'\">l\xC2\xB8</span>"), L"1");
+
+    std::string clip = "Version:0.9\r\nStartHTML:0000000105\r\nEndHTML:0000000000\r\n"
+                       "StartFragment:0000000000\r\nEndFragment:0000000000\r\n";
+    std::string body = "<html><body><!--StartFragment--><font face=\".VnTime\">l\xC2\xB8</font><!--EndFragment--></body></html>";
+    auto set = [&](const char* key, size_t v) {
+        char num[16];
+        std::snprintf(num, sizeof(num), "%010u", (unsigned)v);
+        clip.replace(clip.find(key) + std::strlen(key), 10, num);
+    };
+    size_t head = clip.size();
+    set("StartHTML:", head);
+    set("EndHTML:", head + body.size());
+    set("StartFragment:", head + body.find("<font"));
+    set("EndFragment:", head + body.find("<!--End"));
+    clip += body;
+    Check("clipboard html converts", std::to_wstring(ConvertClipboardHtml(20, kCharsetUnicode, clip, rich, opt)), L"1");
+    size_t fragA = std::stoul(rich.substr(rich.find("StartFragment:") + 14, 10));
+    size_t fragB = std::stoul(rich.substr(rich.find("EndFragment:") + 12, 10));
+    Check("clipboard html offsets", Wide(rich.substr(fragA, fragB - fragA)), L"<font face=\"Times New Roman\">lá</font>");
 
     AppMemory apps;
     Check("new app keeps mode", std::to_wstring(apps.Activate(L"Code.exe", false, kNewAppKeep)), L"0");

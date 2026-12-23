@@ -399,6 +399,12 @@ bool ConvertFile(int from, int to, const std::wstring& inPath,
                  const std::wstring& outPath, const ConvertOptions& opt) {
     std::string in, out;
     if (!ReadAll(inPath, in)) return false;
+    size_t dot = inPath.find_last_of(L'.');
+    std::wstring ext = dot == std::wstring::npos ? L"" : inPath.substr(dot);
+    if (_wcsicmp(ext.c_str(), L".rtf") == 0)
+        return ConvertRtf(from, to, in, out, opt) && WriteAll(outPath, out);
+    if (_wcsicmp(ext.c_str(), L".htm") == 0 || _wcsicmp(ext.c_str(), L".html") == 0)
+        return ConvertHtml(from, to, in, out, opt) && WriteAll(outPath, out);
     bool unicodeIn = from == kCharsetUnicode || from == CONV_CHARSET_UNIUTF8;
     if (unicodeIn && in.compare(0, 2, "\xFF\xFE") == 0) {  // UTF-16LE file
         in = Utf8(std::wstring((const wchar_t*)(in.data() + 2), (in.size() - 2) / 2));

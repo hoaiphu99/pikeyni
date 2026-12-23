@@ -42,9 +42,14 @@ void App::SetVietnamese(bool on, bool byUser) {
 void App::Toggle() { SetVietnamese(!settings.vietnamese, true); }
 
 bool App::ConvertClipboard() {
-    std::wstring in = ClipboardText(mainWnd), out;
-    bool ok = !in.empty() && ConvertText(convertFrom, convertTo, in, out, convertOptions) &&
-              SetClipboardText(mainWnd, out);
+    ClipboardContent in = ReadClipboard(mainWnd), out;
+    bool ok = !in.text.empty() && ConvertRun(convertFrom, convertTo, in.text, out.text, convertOptions);
+    // A format that cannot be converted is dropped rather than left in the old charset.
+    if (ok && !in.rtf.empty() && !ConvertRtf(convertFrom, convertTo, in.rtf, out.rtf, convertOptions))
+        out.rtf.clear();
+    if (ok && !in.html.empty() && !ConvertClipboardHtml(convertFrom, convertTo, in.html, out.html, convertOptions))
+        out.html.clear();
+    ok = ok && WriteClipboard(mainWnd, out);
     MessageBeep(ok ? MB_OK : MB_ICONHAND);
     return ok;
 }

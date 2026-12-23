@@ -33,13 +33,13 @@ $objects = foreach ($source in $engine) {
 }
 
 if ($Test) {
-    Invoke-Tool g++ ($flags + @('-Wall') + $objects + @('src\core\core.cpp', 'tests\core_test.cpp', '-o', 'build\core_test.exe'))
+    Invoke-Tool g++ ($flags + @('-Wall') + $objects + @('src\core\core.cpp', 'src\core\rich.cpp', 'tests\core_test.cpp', '-o', 'build\core_test.exe'))
     Invoke-Tool .\build\core_test.exe @()
     return
 }
 
 Invoke-Tool windres @('-c', '65001', '-Ires', 'res\app.rc', '-O', 'coff', '-o', 'build\app.res')
-$sources = @('src\main.cpp', 'src\core\core.cpp', 'src\win\hook.cpp', 'src\win\system.cpp',
+$sources = @('src\main.cpp', 'src\core\core.cpp', 'src\core\rich.cpp', 'src\win\hook.cpp', 'src\win\system.cpp',
     'src\ui\canvas.cpp', 'src\ui\settings_window.cpp')
 $libs = @('-ld2d1', '-ldwrite', '-ldwmapi', '-lcomdlg32', '-lshell32', '-lole32', '-luuid',
     '-ladvapi32', '-lgdi32', '-luser32')

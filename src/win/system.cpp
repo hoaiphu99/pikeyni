@@ -304,4 +304,48 @@ bool SetClipboardText(HWND owner, const std::wstring& text) {
     return ok;
 }
 
+static std::string ClipboardBytes(UINT format) {
+    std::string out;
+    if (HANDLE h = GetClipboardData(format)) {
+        if (auto* p = (const char*)GlobalLock(h)) {
+            out.assign(p, strnlen(p, GlobalSize(h)));
+            GlobalUnlock(h);
+        }
+    }
+    return out;
+}
+
+static bool PutClipboard(UINT format, const void* data, size_t size) {
+    HGLOBAL h = GlobalAlloc(GMEM_MOVEABLE, size);
+    if (!h) return false;
+    memcpy(GlobalLock(h), data, size);
+    GlobalUnlock(h);
+    if (SetClipboardData(format, h)) return true;
+    GlobalFree(h);
+    return false;
+}
+
+static UINT RtfFormat() { return RegisterClipboardFormatW(L"Rich Text Format"); }
+static UINT HtmlFormat() { return RegisterClipboardFormatW(L"HTML Format"); }
+
+ClipboardContent ReadClipboard(HWND owner) {
+    ClipboardContent c;
+    c.text = ClipboardText(owner);
+    if (!Open(owner)) return c;
+    c.rtf = ClipboardBytes(RtfFormat());
+    c.html = ClipboardBytes(HtmlFormat());
+    CloseClipboard();
+    return c;
+}
+
+bool WriteClipboard(HWND owner, const ClipboardContent& c) {
+    if (!Open(owner)) return false;
+    EmptyClipboard();
+    bool ok = PutClipboard(CF_UNICODETEXT, c.text.c_str(), (c.text.size() + 1) * sizeof(wchar_t));
+    if (!c.rtf.empty()) PutClipboard(RtfFormat(), c.rtf.c_str(), c.rtf.size() + 1);
+    if (!c.html.empty()) PutClipboard(HtmlFormat(), c.html.c_str(), c.html.size() + 1);
+    CloseClipboard();
+    return ok;
+}
+
 }  // namespace pk

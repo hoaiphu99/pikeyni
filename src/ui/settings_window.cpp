@@ -210,6 +210,8 @@ std::wstring FileDialog(bool save, const wchar_t* filter, const wchar_t* suggest
 }
 
 constexpr wchar_t kTextFilter[] = L"Tệp văn bản (*.txt)\0*.txt\0Tất cả (*.*)\0*.*\0";
+constexpr wchar_t kDocumentFilter[] =
+    L"Văn bản, RTF, HTML\0*.txt;*.rtf;*.htm;*.html\0Tất cả (*.*)\0*.*\0";
 
 // ---------------------------------------------------------------------------
 // page: general
@@ -527,16 +529,22 @@ void ConvertPage() {
         SetStatus(ok ? L"Đã chuyển mã. Dán để dùng kết quả." : L"Clipboard không có văn bản để chuyển.", !ok);
     });
     Button({kLeft + 180, y, 130, 32}, L"Chuyển tệp…", false, [] {
-        std::wstring in = FileDialog(false, kTextFilter);
+        std::wstring in = FileDialog(false, kDocumentFilter);
         if (in.empty()) return;
-        std::wstring out = FileDialog(true, kTextFilter);
+        // the result keeps the type of the source file
+        size_t dot = in.find_last_of(L'.');
+        std::wstring ext = dot == std::wstring::npos || in.find(L'\\', dot) != std::wstring::npos
+                               ? L".txt" : in.substr(dot);
+        std::wstring suggested = in.substr(in.find_last_of(L'\\') + 1);
+        suggested = suggested.substr(0, suggested.find_last_of(L'.')) + L"-chuyen-ma" + ext;
+        std::wstring out = FileDialog(true, kDocumentFilter, suggested.c_str());
         if (out.empty()) return;
         bool ok = ConvertFile(g_app.convertFrom, g_app.convertTo, in, out, g_app.convertOptions);
         SetStatus(ok ? L"Đã ghi tệp kết quả." : L"Không chuyển được tệp. Kiểm tra bảng mã nguồn.", !ok);
     });
     StatusLine(y + 44);
     ui.canvas.Text(L"Phím tắt Ctrl + Shift + F6 chuyển clipboard theo lựa chọn ở trên. "
-                   L"Chỉ văn bản thuần được chuyển, định dạng không được giữ lại.",
+                   L"Định dạng RTF và HTML được giữ, font cũ được đổi theo bảng mã đích.",
                    {kLeft, y + 72, kContent, 40}, Font::Small, ui.theme.muted, Align::Left, true);
 }
 

@@ -11,12 +11,14 @@ và **nhớ kiểu gõ Việt/Anh của từng ứng dụng**.
 - Bỏ dấu tự do, kiểu đặt dấu cũ/mới, kiểm tra chính tả, khôi phục phím với từ sai.
 - Gõ tắt (dùng được cả ở chế độ tiếng Anh), nhập và xuất bảng gõ tắt kiểu UniKey.
 - Nhớ kiểu gõ theo ứng dụng, chỉnh được trong trang **Ứng dụng**.
-- Chuyển mã clipboard và tệp, đổi hoa/thường, bỏ dấu.
+- Chuyển mã clipboard và tệp (TXT, RTF, HTML), giữ định dạng và tự đổi font cũ
+  (`.VnTime`, `VNI-Times`…) sang font tương ứng; đổi hoa/thường, bỏ dấu.
 - Khởi động cùng Windows, chạy quyền quản trị, sửa lỗi tự hoàn thành trên trình duyệt
   và Excel, gửi ký tự qua clipboard cho ứng dụng cũ.
 - Giao diện sáng/tối theo Windows. Một tệp `.exe`, không cần cài đặt.
 
-So với UniKey: chuyển mã chỉ xử lý văn bản thuần (không giữ định dạng RTF/HTML).
+Lưu ý khi chuyển mã: tệp `.docx`/`.xlsx` không chuyển trực tiếp được (hãy copy nội dung rồi
+chuyển clipboard, hoặc lưu thành RTF). Sau khi chuyển, clipboard chỉ còn văn bản, RTF và HTML.
 
 ## Phím tắt
 
